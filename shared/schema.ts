@@ -48,6 +48,33 @@ export const downloadHistory = pgTable("download_history", {
   downloadedAt: timestamp("downloaded_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
 
+export const userInteractions = pgTable("user_interactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  modelId: varchar("model_id").notNull(),
+  interactionType: text("interaction_type").notNull(), // 'view', 'download', 'favorite', 'share', 'rate'
+  duration: integer("duration"), // in seconds for views
+  rating: integer("rating"), // 1-5 for ratings
+  createdAt: timestamp("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const userCollections = pgTable("user_collections", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+  isPublic: boolean("is_public").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: timestamp("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const collectionModels = pgTable("collection_models", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  collectionId: varchar("collection_id").notNull(),
+  modelId: varchar("model_id").notNull(),
+  addedAt: timestamp("added_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -76,6 +103,22 @@ export const insertDownloadHistorySchema = createInsertSchema(downloadHistory).o
   downloadedAt: true,
 });
 
+export const insertUserInteractionSchema = createInsertSchema(userInteractions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUserCollectionSchema = createInsertSchema(userCollections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCollectionModelSchema = createInsertSchema(collectionModels).omit({
+  id: true,
+  addedAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -85,3 +128,9 @@ export type InsertUserFavorite = z.infer<typeof insertUserFavoriteSchema>;
 export type UserFavorite = typeof userFavorites.$inferSelect;
 export type InsertDownloadHistory = z.infer<typeof insertDownloadHistorySchema>;
 export type DownloadHistory = typeof downloadHistory.$inferSelect;
+export type InsertUserInteraction = z.infer<typeof insertUserInteractionSchema>;
+export type UserInteraction = typeof userInteractions.$inferSelect;
+export type InsertUserCollection = z.infer<typeof insertUserCollectionSchema>;
+export type UserCollection = typeof userCollections.$inferSelect;
+export type InsertCollectionModel = z.infer<typeof insertCollectionModelSchema>;
+export type CollectionModel = typeof collectionModels.$inferSelect;
