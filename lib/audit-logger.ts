@@ -44,6 +44,21 @@ class AuditLogger {
       userAgent,
       success,
     });
+
+    // Send to threat monitoring if available
+    if (typeof require !== 'undefined') {
+      try {
+        const { threatMonitor } = require('./threat-monitoring');
+        threatMonitor.logSecurityEvent({
+          type: success ? 'auth_success' : 'auth_failure',
+          sourceIP: ipAddress,
+          userAgent,
+          userId,
+        });
+      } catch (e) {
+        // Threat monitoring not available
+      }
+    }
   }
 
   logPasswordChange(userId: string, ipAddress: string, userAgent: string) {

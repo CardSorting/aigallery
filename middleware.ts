@@ -1,14 +1,36 @@
 import { NextRequest, NextResponse } from "next/server"
 import { applySecurityHeaders } from "@/lib/security-headers"
+import { ddosProtection } from "@/lib/ddos-protection"
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const origin = request.headers.get('origin')
+  const contentLength = parseInt(request.headers.get('content-length') || '0')
 
-  // Rate limiting for API routes
-  if (pathname.startsWith('/api/')) {
-    const ip = request.ip || request.headers.get('x-forwarded-for') || 'anonymous'
-    // Basic rate limiting headers can be added here
+  // Apply DDoS protection to all routes
+  const ddosCheck = ddosProtection.checkRequest(request, contentLength)
+  if (!ddosCheck.allowed) {
+    return NextResponse.json(
+      {
+        error: ddosCheck.reason,
+        retryAfter: ddosCheck.retryAfter
+      },
+      {
+        status: 429,
+        headers: ddosCheck.retryAfter ? {
+          'Retry-After': ddosCheck.retryAfter.toString()
+        } : {}
+      }
+    )
+  }
+
+  // Request size protection
+  const maxPayloadSize = pathname.startsWith('/api/models') ? 50 * 1024 * 1024 : 10 * 1024 * 1024 // 50MB for models, 10MB for others
+  if (contentLength > maxPayloadSize) {
+    return NextResponse.json(
+      { error: 'Request payload too large' },
+      { status: 413 }
+    )
   }
 
   // CORS handling for API routes
