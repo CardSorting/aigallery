@@ -41,6 +41,7 @@ export interface IStorage {
     offset?: number;
   }): Promise<Model[]>;
   getModel(id: string): Promise<Model | undefined>;
+  getModelBySlug(slug: string): Promise<Model | undefined>;
   createModel(model: InsertModel): Promise<Model>;
   updateModel(id: string, updates: Partial<InsertModel>): Promise<Model | undefined>;
   deleteModel(id: string): Promise<boolean>;
@@ -169,7 +170,24 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
+  async getModelBySlug(slug: string): Promise<Model | undefined> {
+    const result = await db.select().from(models).where(eq(models.slug, slug)).limit(1);
+    return result[0];
+  }
+
   async createModel(insertModel: InsertModel): Promise<Model> {
+    // Generate slug if not provided
+    if (!insertModel.slug) {
+      const { generateSlug, ensureUniqueSlug } = await import('./slug-utils');
+      const baseSlug = generateSlug(insertModel.title);
+      
+      // Get existing slugs to ensure uniqueness
+      const existingModels = await db.select({ slug: models.slug }).from(models);
+      const existingSlugs = existingModels.map(m => m.slug);
+      
+      insertModel.slug = ensureUniqueSlug(baseSlug, existingSlugs);
+    }
+    
     const result = await db.insert(models).values(insertModel).returning();
     return result[0];
   }
@@ -204,6 +222,7 @@ export class DbStorage implements IStorage {
       .select({
         id: models.id,
         title: models.title,
+        slug: models.slug,
         creator: models.creator,
         description: models.description,
         category: models.category,
@@ -333,6 +352,7 @@ export class DbStorage implements IStorage {
       .select({
         id: models.id,
         title: models.title,
+        slug: models.slug,
         creator: models.creator,
         description: models.description,
         category: models.category,

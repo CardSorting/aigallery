@@ -1,7 +1,6 @@
 'use client'
 
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ModelDetail from "@/components/ModelDetail";
@@ -10,21 +9,42 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Model } from "@shared/schema";
 
 interface ModelDetailPageProps {
-  modelId: string;
+  modelSlug: string;
 }
 
-export default function ModelDetailPage({ modelId }: ModelDetailPageProps) {
+export default function ModelDetailPage({ modelSlug }: ModelDetailPageProps) {
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [model, setModel] = useState<Model | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
 
   const toggleDarkMode = () => {
     setIsDarkMode(!isDarkMode);
     document.documentElement.classList.toggle('dark');
   };
 
-  const { data: model, isLoading, error } = useQuery<Model>({
-    queryKey: [`/api/models/${modelId}`],
-    enabled: !!modelId,
-  });
+  useEffect(() => {
+    if (!modelSlug) return;
+
+    const fetchModel = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const response = await fetch(`/api/models/${modelSlug}`);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch model: ${response.status}`);
+        }
+        const data = await response.json();
+        setModel(data);
+      } catch (err) {
+        setError(err as Error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchModel();
+  }, [modelSlug]);
 
   const handleDownload = async (id: string) => {
     try {
@@ -51,8 +71,9 @@ export default function ModelDetailPage({ modelId }: ModelDetailPageProps) {
         <div className="max-w-4xl mx-auto p-6">
           <Card>
             <CardContent className="p-12 text-center">
-              <h1 className="text-2xl font-bold mb-4">Model Not Found</h1>
-              <p className="text-muted-foreground">The requested model could not be found.</p>
+              <h1 className="text-2xl font-bold mb-4">Error Loading Model</h1>
+              <p className="text-muted-foreground">Error: {error.message}</p>
+              <p className="text-muted-foreground mt-2">Model Slug: {modelSlug}</p>
             </CardContent>
           </Card>
         </div>

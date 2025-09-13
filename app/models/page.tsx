@@ -69,8 +69,8 @@ export default function ModelsPage() {
     }
   };
 
-  const handleView = (id: string) => {
-    router.push(`/model/${id}`);
+  const handleView = (slug: string) => {
+    router.push(`/model/${slug}`);
   };
 
 
@@ -221,6 +221,7 @@ export default function ModelsPage() {
                   <ModelCard
                     key={model.id}
                     id={model.id}
+                    slug={model.slug}
                     title={model.title}
                     creator={model.creator}
                     imageUrl={model.imageUrl}

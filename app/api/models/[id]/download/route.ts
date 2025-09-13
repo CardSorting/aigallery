@@ -5,12 +5,29 @@ import { ddosProtection } from '@/lib/ddos-protection';
 import { auditLogger } from '@/lib/audit-logger';
 import { auth } from '@/lib/auth';
 
+// Helper function to parse file size strings like "2.1 GB" to bytes
+function parseFileSize(fileSizeStr: string): number {
+  const match = fileSizeStr.match(/^(\d+(?:\.\d+)?)\s*(KB|MB|GB|TB)$/i);
+  if (!match) return 1024 * 1024 * 100; // Default 100MB
+  
+  const size = parseFloat(match[1]);
+  const unit = match[2].toUpperCase();
+  
+  switch (unit) {
+    case 'KB': return size * 1024;
+    case 'MB': return size * 1024 * 1024;
+    case 'GB': return size * 1024 * 1024 * 1024;
+    case 'TB': return size * 1024 * 1024 * 1024 * 1024;
+    default: return 1024 * 1024 * 100; // Default 100MB
+  }
+}
+
 // POST /api/models/[id]/download - Track model download with protection
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown';
+  const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
   const userAgent = request.headers.get('user-agent') || 'unknown';
 
   try {
@@ -34,7 +51,8 @@ export async function POST(
     const userId = session?.user?.id;
 
     // Estimate file size (you should get this from model metadata)
-    const estimatedFileSize = model.fileSize || 1024 * 1024 * 100; // Default 100MB if not specified
+    const fileSizeStr = model.fileSize || '100MB';
+    const estimatedFileSize = parseFileSize(fileSizeStr);
 
     // Check DDoS protection first
     const ddosCheck = ddosProtection.checkRequest(request, estimatedFileSize);
@@ -97,7 +115,7 @@ export async function POST(
       userAgent,
       success: true,
       details: {
-        modelName: model.name,
+        modelName: model.title,
         fileSize: estimatedFileSize,
         riskScore: downloadCheck.riskScore,
       },
@@ -135,7 +153,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown';
+  const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
   const userAgent = request.headers.get('user-agent') || 'unknown';
 
   try {
@@ -152,7 +170,8 @@ export async function GET(
     const session = await auth();
     const userId = session?.user?.id;
 
-    const estimatedFileSize = model.fileSize || 1024 * 1024 * 100;
+    const fileSizeStr = model.fileSize || '100MB';
+    const estimatedFileSize = parseFileSize(fileSizeStr);
 
     // Check protections before providing download URL
     const ddosCheck = ddosProtection.checkRequest(request, 0);
@@ -181,13 +200,13 @@ export async function GET(
     }
 
     // Generate secure download URL (implement according to your storage system)
-    const downloadUrl = model.downloadUrl || `/downloads/${id}`;
+    const downloadUrl = `/downloads/${id}`;
 
     return NextResponse.json({
       downloadUrl,
       expiresIn: 300, // 5 minutes
       fileSize: estimatedFileSize,
-      fileName: model.fileName || `${model.name}.safetensors`,
+      fileName: `${model.title}.safetensors`,
     });
 
   } catch (error) {

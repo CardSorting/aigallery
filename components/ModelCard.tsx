@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 
 interface ModelCardProps {
   id: string;
+  slug: string;
   title: string;
   creator: string;
   imageUrl: string;
@@ -16,12 +17,13 @@ interface ModelCardProps {
   tags: string[];
   isFeatured?: boolean;
   onDownload?: (id: string) => void;
-  onView?: (id: string) => void;
+  onView?: (slug: string) => void;
   onFavorite?: (id: string) => void;
 }
 
 export default function ModelCard({
   id,
+  slug,
   title,
   creator,
   imageUrl,
@@ -49,8 +51,8 @@ export default function ModelCard({
   };
 
   const handleView = () => {
-    onView?.(id);
-    console.log('View triggered:', id);
+    onView?.(slug);
+    console.log('View triggered:', slug);
   };
 
   return (

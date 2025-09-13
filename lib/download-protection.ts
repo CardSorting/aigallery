@@ -95,7 +95,6 @@ class DownloadProtection {
     return cfConnectingIP ||
            forwarded?.split(',')[0]?.trim() ||
            realIP ||
-           request.ip ||
            'unknown';
   }
 
@@ -341,7 +340,7 @@ class DownloadProtection {
       fileSize,
       completed: false, // Will be updated when download completes
       userAgent,
-      referer,
+      referer: referer || undefined,
     });
 
     session.totalBytes += fileSize;

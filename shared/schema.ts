@@ -48,6 +48,7 @@ export const verificationTokens = pgTable("verification_tokens", {
 export const models = pgTable("models", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
   creator: text("creator").notNull(),
   description: text("description").notNull(),
   category: text("category").notNull(),

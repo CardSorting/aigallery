@@ -45,6 +45,7 @@ const mockRecommendations: Recommendation[] = [
     model: {
       id: '1',
       title: 'Fantasy Portrait Master Pro',
+      slug: 'fantasy-portrait-master-pro',
       creator: 'AIArtist_Pro',
       description: 'Advanced fantasy portrait generation with enhanced detail and realism',
       category: 'Portrait',
@@ -70,6 +71,7 @@ const mockRecommendations: Recommendation[] = [
     model: {
       id: '2',
       title: 'Cyberpunk Cityscapes',
+      slug: 'cyberpunk-cityscapes',
       creator: 'UrbanAI',
       description: 'Futuristic city environments with neon lighting and cyberpunk aesthetics',
       category: 'Architecture',
@@ -95,6 +97,7 @@ const mockRecommendations: Recommendation[] = [
     model: {
       id: '3',
       title: 'Anime Style Perfect v2',
+      slug: 'anime-style-perfect-v2',
       creator: 'AnimeMaster',
       description: 'Updated anime style model with improved character generation',
       category: 'Anime',
@@ -120,6 +123,7 @@ const mockRecommendations: Recommendation[] = [
     model: {
       id: '4',
       title: 'Mountain Landscape Pro',
+      slug: 'mountain-landscape-pro',
       creator: 'NatureAI',
       description: 'Stunning mountain landscapes with realistic lighting and weather effects',
       category: 'Landscape',

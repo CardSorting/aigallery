@@ -79,6 +79,7 @@ async function seedDatabase() {
       {
         id: randomUUID(),
         title: 'Fantasy Portrait Master',
+        slug: 'fantasy-portrait-master',
         creator: 'ArtisticAI Studio',
         description: 'Create stunning fantasy portraits with ethereal lighting and magical details. This premium model specializes in generating high-quality character portraits with fantasy elements, perfect for game development, book covers, and artistic projects.',
         category: 'portrait',
@@ -98,6 +99,7 @@ async function seedDatabase() {
       {
         id: randomUUID(),
         title: 'Landscape Dreams Pro',
+        slug: 'landscape-dreams-pro',
         creator: 'NatureAI Labs',
         description: 'Generate breathtaking landscape images with photorealistic details and dramatic lighting effects. Perfect for environmental concept art, nature photography enhancement, and scenic backgrounds.',
         category: 'landscape',
@@ -117,6 +119,7 @@ async function seedDatabase() {
       {
         id: randomUUID(),
         title: 'Anime Style Perfect',
+        slug: 'anime-style-perfect',
         creator: 'AnimeGen Studio',
         description: 'Professional anime character generation with clean lineart and vibrant colors, perfect for character design, manga illustration, and anime-style artwork.',
         category: 'anime',
@@ -136,6 +139,7 @@ async function seedDatabase() {
       {
         id: randomUUID(),
         title: 'Modern Architecture',
+        slug: 'modern-architecture',
         creator: 'ArchViz AI',
         description: 'Generate stunning architectural visualizations with modern design elements and realistic materials. Ideal for architectural presentations, real estate visualization, and urban planning.',
         category: 'architecture',
@@ -155,6 +159,7 @@ async function seedDatabase() {
       {
         id: randomUUID(),
         title: 'Cyberpunk Cityscapes',
+        slug: 'cyberpunk-cityscapes',
         creator: 'UrbanAI',
         description: 'Futuristic city environments with neon lighting and cyberpunk aesthetics. Perfect for sci-fi concept art, game environments, and futuristic illustrations.',
         category: 'architecture',
@@ -174,6 +179,7 @@ async function seedDatabase() {
       {
         id: randomUUID(),
         title: 'Abstract Art Generator',
+        slug: 'abstract-art-generator',
         creator: 'AbstractAI',
         description: 'Create unique abstract artworks with dynamic compositions and vibrant color palettes. Great for modern art, digital paintings, and creative exploration.',
         category: 'abstract',

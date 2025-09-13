@@ -225,7 +225,7 @@ class ThreatMonitor {
   }
 
   private getPatternDescription(patternType: string): string {
-    const descriptions = {
+    const descriptions: Record<string, string> = {
       rapid_requests: 'Unusually high number of requests in short time period',
       mass_download_attempt: 'Massive download activity suggesting automated scraping',
       credential_stuffing: 'Multiple failed authentication attempts suggesting brute force',

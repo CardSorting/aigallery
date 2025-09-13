@@ -401,6 +401,7 @@ export default function ModelOrganization({
                     <ModelCard
                       key={model.id}
                       id={model.id}
+                      slug={model.slug}
                       title={model.title}
                       creator={model.creator}
                       imageUrl={model.imageUrl}
@@ -410,7 +411,7 @@ export default function ModelOrganization({
                       reviewCount={model.reviewCount}
                       tags={model.tags}
                       onDownload={(id) => onModelAction(id, 'download')}
-                      onView={(id) => onModelAction(id, 'view')}
+                      onView={(slug) => onModelAction(slug, 'view')}
                       onFavorite={(id) => onModelAction(id, 'favorite')}
                     />
                   ))}

@@ -4,14 +4,21 @@ import { insertModelSchema } from '@shared/schema';
 import { requireAdmin } from '@/lib/admin-auth';
 import { rateLimit, getClientIdentifier } from '@/lib/rate-limit';
 
-// GET /api/models/[id] - Get individual model details
+// GET /api/models/[id] - Get individual model details by ID or slug
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
-    const model = await storage.getModel(id);
+    
+    // Try to get model by ID first (UUID format)
+    let model = await storage.getModel(id);
+    
+    // If not found by ID, try by slug
+    if (!model) {
+      model = await storage.getModelBySlug(id);
+    }
     
     if (!model) {
       return NextResponse.json(
