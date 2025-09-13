@@ -279,6 +279,12 @@ class DDoSProtection {
     const accept = request.headers.get('accept') || '';
     const acceptLanguage = request.headers.get('accept-language') || '';
     const acceptEncoding = request.headers.get('accept-encoding') || '';
+    const ip = this.getClientIP(request);
+    
+    // Skip bot detection for localhost/development
+    if (ip === '::1' || ip === '127.0.0.1' || ip === 'unknown') {
+      return false;
+    }
     
     // Check user agent patterns
     const isSuspiciousUA = this.config.suspiciousPatterns.some(pattern => pattern.test(userAgent));
