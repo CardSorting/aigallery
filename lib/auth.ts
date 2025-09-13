@@ -5,47 +5,63 @@ import { eq } from "drizzle-orm"
 import { users } from "@shared/schema"
 import bcrypt from "bcryptjs"
 import { db } from "@/lib/db"
+import { validateEnvironmentVariables, getEnvironmentInfo } from "@/lib/env-validation"
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
-  providers: [
+// Validate environment variables on module load
+validateEnvironmentVariables();
+const envInfo = getEnvironmentInfo();
+
+const authProviders = [];
+
+// Add Google OAuth provider if configured
+if (envInfo.hasGoogleOAuth) {
+  authProviders.push(
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    }),
-    CredentialsProvider({
-      name: "credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
-      },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          return null
-        }
-
-        const user = await db.select().from(users).where(eq(users.email, credentials.email as string)).limit(1)
-        
-        if (!user.length) {
-          return null
-        }
-
-        const isValidPassword = await bcrypt.compare(credentials.password as string, user[0].password)
-        
-        if (!isValidPassword) {
-          return null
-        }
-
-        return {
-          id: user[0].id,
-          email: user[0].email,
-          name: user[0].name,
-          image: user[0].avatar,
-          username: user[0].username,
-          isAdmin: user[0].isAdmin,
-        }
-      }
     })
-  ],
+  );
+}
+
+// Always add credentials provider
+authProviders.push(
+  CredentialsProvider({
+    name: "credentials",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" }
+    },
+    async authorize(credentials) {
+      if (!credentials?.email || !credentials?.password) {
+        return null
+      }
+
+      const user = await db.select().from(users).where(eq(users.email, credentials.email as string)).limit(1)
+      
+      if (!user.length) {
+        return null
+      }
+
+      const isValidPassword = await bcrypt.compare(credentials.password as string, user[0].password)
+      
+      if (!isValidPassword) {
+        return null
+      }
+
+      return {
+        id: user[0].id,
+        email: user[0].email,
+        name: user[0].name,
+        image: user[0].avatar,
+        username: user[0].username,
+        isAdmin: user[0].isAdmin,
+      }
+    }
+  })
+);
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  providers: authProviders,
   session: {
     strategy: "jwt",
   },
@@ -126,4 +142,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: {
     signIn: "/auth/signin",
   },
+  debug: envInfo.isDevelopment,
+  logger: {
+    error(code, metadata) {
+      if (envInfo.isDevelopment) {
+        console.error('NextAuth Error:', code, metadata);
+      }
+    },
+    warn(code) {
+      if (envInfo.isDevelopment) {
+        console.warn('NextAuth Warning:', code);
+      }
+    },
+    debug(code, metadata) {
+      if (envInfo.isDevelopment) {
+        console.debug('NextAuth Debug:', code, metadata);
+      }
+    }
+  }
 })

@@ -1,21 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { storage } from '@/lib/storage';
 import { insertModelSchema } from '@shared/schema';
-
-// Admin authentication helper
-function requireAdmin(request: NextRequest) {
-  const adminToken = request.headers.get('x-admin-token');
-  const adminSecret = process.env.ADMIN_SECRET || 'admin123';
-  
-  if (!adminToken || adminToken !== adminSecret) {
-    return NextResponse.json(
-      { error: 'Authentication required', message: 'Invalid admin credentials' },
-      { status: 401 }
-    );
-  }
-  
-  return null;
-}
+import { requireAdmin } from '@/lib/admin-auth';
+import { rateLimit, getClientIdentifier } from '@/lib/rate-limit';
 
 // GET /api/models/[id] - Get individual model details
 export async function GET(
@@ -49,7 +36,21 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const authError = requireAdmin(request);
+    // Rate limiting
+    const rateLimitResult = rateLimit(getClientIdentifier(request), {
+      maxRequests: 5,
+      windowMs: 60 * 1000, // 1 minute
+      message: 'Too many model update attempts'
+    });
+    
+    if (!rateLimitResult.success) {
+      return NextResponse.json(
+        { error: rateLimitResult.message },
+        { status: 429 }
+      );
+    }
+    
+    const authError = await requireAdmin(request);
     if (authError) return authError;
 
     const { id } = await params;
@@ -87,7 +88,21 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const authError = requireAdmin(request);
+    // Rate limiting
+    const rateLimitResult = rateLimit(getClientIdentifier(request), {
+      maxRequests: 3,
+      windowMs: 60 * 1000, // 1 minute
+      message: 'Too many model deletion attempts'
+    });
+    
+    if (!rateLimitResult.success) {
+      return NextResponse.json(
+        { error: rateLimitResult.message },
+        { status: 429 }
+      );
+    }
+    
+    const authError = await requireAdmin(request);
     if (authError) return authError;
 
     const { id } = await params;
