@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import HeroSection from "@/components/HeroSection";
 import ModelCard from "@/components/ModelCard";
 import CategoryFilter from "@/components/CategoryFilter";
 import { Card, CardContent } from "@/components/ui/card";
+import { BeeIcon } from "@/components/icons/BeeIcon";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Model } from "@shared/schema";
 
@@ -87,7 +89,10 @@ export default function HomePage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Featured Models */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-6" data-testid="text-featured-title">Featured Models</h2>
+          <h2 className="text-2xl font-bold mb-6 flex items-center gap-2" data-testid="text-featured-title">
+            <BeeIcon className="h-5 w-5 text-primary" />
+            Featured Models
+          </h2>
           {featuredLoading ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[...Array(3)].map((_, i) => (
@@ -133,7 +138,10 @@ export default function HomePage() {
 
         {/* Browse Models */}
         <section>
-          <h2 className="text-2xl font-bold mb-6" data-testid="text-browse-title">Browse All Models</h2>
+          <h2 className="text-2xl font-bold mb-6 flex items-center gap-2" data-testid="text-browse-title">
+            <BeeIcon className="h-5 w-5 text-primary" />
+            Browse All Models
+          </h2>
           
           <div className="grid lg:grid-cols-4 gap-8">
             {/* Filters Sidebar */}
@@ -209,6 +217,8 @@ export default function HomePage() {
           </div>
         </section>
       </div>
+      
+      <Footer />
     </div>
   );
 }

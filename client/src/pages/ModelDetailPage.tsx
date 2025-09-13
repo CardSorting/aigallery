@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import ModelDetail from "@/components/ModelDetail";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -55,6 +56,7 @@ export default function ModelDetailPage() {
             </CardContent>
           </Card>
         </div>
+        <Footer />
       </div>
     );
   }
@@ -92,6 +94,7 @@ export default function ModelDetailPage() {
             </div>
           </div>
         </div>
+        <Footer />
       </div>
     );
   }
@@ -131,6 +134,8 @@ export default function ModelDetailPage() {
           onShare={(id) => console.log('Share:', id)}
         />
       )}
+      
+      <Footer />
     </div>
   );
 }

@@ -74,7 +74,7 @@ export default function AdminUpload({ onUpload, onCancel }: AdminUploadProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Upload className="h-5 w-5" />
-            Upload New AI Model
+            Upload New Art Model
           </CardTitle>
         </CardHeader>
         
@@ -114,7 +114,7 @@ export default function AdminUpload({ onUpload, onCancel }: AdminUploadProps) {
                 id="description"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Detailed description of the AI model, its capabilities, and best use cases..."
+                placeholder="Detailed description of the art model, its style, and best use cases..."
                 rows={4}
                 required
                 data-testid="textarea-description"

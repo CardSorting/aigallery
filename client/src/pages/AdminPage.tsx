@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import AdminUpload from "@/components/AdminUpload";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,6 +75,7 @@ export default function AdminPage() {
           onUpload={handleUpload}
           onCancel={() => setShowUpload(false)}
         />
+        <Footer />
       </div>
     );
   }
@@ -91,7 +93,7 @@ export default function AdminPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold" data-testid="text-admin-title">Admin Dashboard</h1>
-            <p className="text-muted-foreground">Manage your AI model marketplace</p>
+            <p className="text-muted-foreground">Manage your art gallery</p>
           </div>
           
           <Button onClick={() => setShowUpload(true)} data-testid="button-new-upload">
@@ -228,6 +230,8 @@ export default function AdminPage() {
           </CardContent>
         </Card>
       </div>
+      
+      <Footer />
     </div>
   );
 }

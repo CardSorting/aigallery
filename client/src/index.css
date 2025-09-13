@@ -32,15 +32,15 @@
 
   --sidebar-border: 215 20% 88%;
 
-  --sidebar-primary: 231 70% 58%;
+  --sidebar-primary: 45 97% 51%;
 
   --sidebar-primary-foreground: 0 0% 100%;
 
-  --sidebar-accent: 210 25% 88%;
+  --sidebar-accent: 39 100% 94%;
 
-  --sidebar-accent-foreground: 215 25% 27%;
+  --sidebar-accent-foreground: 36 100% 25%;
 
-  --sidebar-ring: 231 70% 58%;
+  --sidebar-ring: 45 97% 51%;
 
   --popover: 210 25% 92%;
 
@@ -48,33 +48,33 @@
 
   --popover-border: 215 18% 85%;
 
-  --primary: 231 70% 58%;
+  --primary: 45 97% 51%;
 
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 210 20% 85%;
+  --secondary: 39 100% 55%;
 
-  --secondary-foreground: 215 25% 27%;
+  --secondary-foreground: 0 0% 0%;
 
   --muted: 210 16% 90%;
 
   --muted-foreground: 215 15% 45%;
 
-  --accent: 210 12% 87%;
+  --accent: 39 100% 92%;
 
-  --accent-foreground: 215 25% 27%;
+  --accent-foreground: 36 100% 25%;
 
   --destructive: 0 84% 60%;
 
   --destructive-foreground: 0 0% 100%;
 
   --input: 215 25% 75%;
-  --ring: 231 70% 58%;
-  --chart-1: 231 70% 58%;
-  --chart-2: 258 90% 66%;
-  --chart-3: 38 92% 50%;
-  --chart-4: 198 93% 60%;
-  --chart-5: 334 82% 60%;
+  --ring: 45 97% 51%;
+  --chart-1: 45 97% 51%;
+  --chart-2: 39 100% 55%;
+  --chart-3: 31 95% 56%;
+  --chart-4: 20 90% 60%;
+  --chart-5: 50 98% 60%;
 
   --font-sans: Inter, sans-serif;
   --font-serif: Poppins, serif;
@@ -150,15 +150,15 @@
 
   --sidebar-border: 215 28% 17%;
 
-  --sidebar-primary: 231 70% 65%;
+  --sidebar-primary: 45 97% 56%;
 
-  --sidebar-primary-foreground: 215 32% 12%;
+  --sidebar-primary-foreground: 0 0% 0%;
 
-  --sidebar-accent: 215 25% 22%;
+  --sidebar-accent: 39 80% 25%;
 
-  --sidebar-accent-foreground: 210 40% 98%;
+  --sidebar-accent-foreground: 45 100% 85%;
 
-  --sidebar-ring: 231 70% 65%;
+  --sidebar-ring: 45 97% 56%;
 
   --popover: 215 25% 22%;
 
@@ -166,33 +166,33 @@
 
   --popover-border: 215 22% 27%;
 
-  --primary: 231 70% 65%;
+  --primary: 45 97% 56%;
 
-  --primary-foreground: 215 32% 12%;
+  --primary-foreground: 0 0% 0%;
 
-  --secondary: 215 22% 27%;
+  --secondary: 39 100% 60%;
 
-  --secondary-foreground: 210 40% 98%;
+  --secondary-foreground: 0 0% 0%;
 
   --muted: 215 20% 20%;
 
   --muted-foreground: 215 20% 70%;
 
-  --accent: 215 18% 25%;
+  --accent: 39 80% 30%;
 
-  --accent-foreground: 210 40% 98%;
+  --accent-foreground: 45 100% 90%;
 
   --destructive: 0 84% 60%;
 
   --destructive-foreground: 0 0% 100%;
 
   --input: 215 25% 35%;
-  --ring: 231 70% 65%;
-  --chart-1: 231 70% 65%;
-  --chart-2: 258 85% 72%;
-  --chart-3: 38 92% 55%;
-  --chart-4: 198 93% 65%;
-  --chart-5: 334 82% 65%;
+  --ring: 45 97% 56%;
+  --chart-1: 45 97% 56%;
+  --chart-2: 39 100% 60%;
+  --chart-3: 31 95% 60%;
+  --chart-4: 20 90% 64%;
+  --chart-5: 50 98% 64%;
 
   --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.3);
   --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.4);
@@ -212,6 +212,11 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  /* Brand heading typography */
+  h1, h2, h3 {
+    @apply font-serif tracking-tight text-foreground;
   }
 }
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import UserProfile from "@/components/UserProfile";
 
 const mockUser = {
@@ -32,6 +33,8 @@ export default function ProfilePage() {
         user={mockUser}
         onEditProfile={() => console.log('Edit profile clicked')}
       />
+      
+      <Footer />
     </div>
   );
 }
