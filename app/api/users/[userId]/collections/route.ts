@@ -5,10 +5,10 @@ import { getUserByIdOrUsername } from '@/lib/user-utils';
 // GET /api/users/[userId]/collections - Get user's collections
 export async function GET(
   request: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const { userId } = params;
+    const { userId } = await params;
     
     const user = await getUserByIdOrUsername(userId);
     

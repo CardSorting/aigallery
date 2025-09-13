@@ -1,14 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/lib/auth';
 import { storage } from '@/lib/storage';
 import { getUserByIdOrUsername } from '@/lib/user-utils';
 
 // GET /api/users/[userId] - Get user profile
 export async function GET(
   request: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const { userId } = params;
+    const session = await auth();
+    
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 }
+      );
+    }
+
+    const { userId } = await params;
+    
+    // Users can only access their own profile unless they're admin
+    if (userId !== session.user.id && !session.user.isAdmin) {
+      return NextResponse.json(
+        { error: 'Access denied' },
+        { status: 403 }
+      );
+    }
     
     const user = await getUserByIdOrUsername(userId);
     

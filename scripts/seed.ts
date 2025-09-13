@@ -9,6 +9,7 @@ import {
   collectionModels
 } from '@shared/schema';
 import { randomUUID } from 'crypto';
+import bcrypt from 'bcryptjs';
 
 async function seedDatabase() {
   console.log('🌱 Starting database seeding...');
@@ -30,7 +31,7 @@ async function seedDatabase() {
       {
         id: randomUUID(),
         username: 'admin',
-        password: 'admin123', // In production, this should be hashed
+        password: await bcrypt.hash('admin123', 12),
         email: 'admin@aimodelhub.com',
         name: 'Admin User',
         avatar: null,
@@ -40,7 +41,7 @@ async function seedDatabase() {
       {
         id: randomUUID(),
         username: 'alex_johnson',
-        password: 'password123', // In production, this should be hashed
+        password: await bcrypt.hash('password123', 12),
         email: 'alex.johnson@example.com',
         name: 'Alex Johnson',
         avatar: null,
@@ -50,7 +51,7 @@ async function seedDatabase() {
       {
         id: randomUUID(),
         username: 'sarah_artist',
-        password: 'password123',
+        password: await bcrypt.hash('password123', 12),
         email: 'sarah.artist@example.com',
         name: 'Sarah Artist',
         avatar: null,
@@ -60,7 +61,7 @@ async function seedDatabase() {
       {
         id: randomUUID(),
         username: 'mike_creator',
-        password: 'password123',
+        password: await bcrypt.hash('password123', 12),
         email: 'mike.creator@example.com',
         name: 'Mike Creator',
         avatar: null,

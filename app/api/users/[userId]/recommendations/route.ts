@@ -4,17 +4,17 @@ import { storage } from '@/lib/storage';
 // GET /api/users/[userId]/recommendations - Get smart recommendations for user
 export async function GET(
   request: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const { userId } = params;
+    const { userId } = await params;
     
     // Get user's favorites to generate recommendations
     const userFavorites = await storage.getUserFavorites(userId);
     const allModels = await storage.getModels();
     
     // Generate recommendations based on user preferences
-    const recommendations = [];
+    const recommendations: any[] = [];
     
     // Get models similar to user's favorites
     if (userFavorites.length > 0) {

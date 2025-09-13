@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ModelOrganization from "@/components/ModelOrganization";
@@ -32,15 +33,26 @@ type EnhancedModel = Model & {
 
 export default function GalleryPage({ userId }: GalleryPageProps) {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
 
+  // Redirect to sign in if not authenticated
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.push("/auth/signin");
+    }
+  }, [status, router]);
+
+  // Use session user ID if no userId prop provided
+  const actualUserId = userId || session?.user?.id;
+
   // Fetch data using API hooks
   const { data: allModels, loading: modelsLoading } = useModels();
-  const { data: userFavorites, loading: favoritesLoading } = useUserFavorites(userId);
-  const { data: userDownloads, loading: downloadsLoading } = useUserDownloads(userId);
-  const { data: userCollections, loading: collectionsLoading } = useUserCollections(userId);
-  const { data: userAnalytics, loading: analyticsLoading } = useUserAnalytics(userId);
+  const { data: userFavorites, loading: favoritesLoading } = useUserFavorites(actualUserId || "");
+  const { data: userDownloads, loading: downloadsLoading } = useUserDownloads(actualUserId || "");
+  const { data: userCollections, loading: collectionsLoading } = useUserCollections(actualUserId || "");
+  const { data: userAnalytics, loading: analyticsLoading } = useUserAnalytics(actualUserId || "");
 
   // Combine user favorites with additional metadata
   const enhancedModels: EnhancedModel[] = (userFavorites || []).map(favorite => ({
@@ -67,6 +79,20 @@ export default function GalleryPage({ userId }: GalleryPageProps) {
   const handleBackToProfile = () => {
     router.push('/profile');
   };
+
+  // Show loading while session is being checked
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">Loading...</div>
+      </div>
+    );
+  }
+
+  // Don't render anything if not authenticated (redirect will happen)
+  if (status === "unauthenticated" || !actualUserId) {
+    return null;
+  }
 
   const handleModelAction = (modelId: string, action: string) => {
     console.log(`Model action: ${action} for model ${modelId}`);

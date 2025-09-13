@@ -4,10 +4,10 @@ import { storage } from '@/lib/storage';
 // DELETE /api/users/[userId]/favorites/[modelId] - Remove model from favorites
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { userId: string; modelId: string } }
+  { params }: { params: Promise<{ userId: string; modelId: string }> }
 ) {
   try {
-    const { userId, modelId } = params;
+    const { userId, modelId } = await params;
     const success = await storage.removeFavorite(userId, modelId);
     
     if (!success) {

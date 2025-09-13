@@ -4,10 +4,10 @@ import { storage } from '@/lib/storage';
 // GET /api/users/[userId]/analytics - Get user analytics data
 export async function GET(
   request: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const { userId } = params;
+    const { userId } = await params;
     
     // Get user's favorites and downloads for analytics
     const favorites = await storage.getUserFavorites(userId);

@@ -1,6 +1,7 @@
-import { Search, User, Menu, Sun, Moon, Grid3X3 } from "lucide-react";
+import { Search, User, Menu, Sun, Moon, Grid3X3, LogOut } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,7 @@ interface HeaderProps {
 export default function Header({ onSearch, isDarkMode, onToggleDarkMode, isAdmin }: HeaderProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
+  const { data: session, status } = useSession();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,12 +30,23 @@ export default function Header({ onSearch, isDarkMode, onToggleDarkMode, isAdmin
   };
 
   const handleAvatarClick = () => {
-    router.push('/profile');
+    if (session) {
+      router.push('/profile');
+    } else {
+      router.push('/auth/signin');
+    }
   };
 
   const handleGalleryClick = () => {
-    // Using seeded user ID for demonstration
-    router.push('/gallery/user-123');
+    if (session) {
+      router.push(`/gallery/${session.user.id}`);
+    } else {
+      router.push('/auth/signin');
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOut({ callbackUrl: '/' });
   };
 
   return (
@@ -50,9 +63,9 @@ export default function Header({ onSearch, isDarkMode, onToggleDarkMode, isAdmin
               <BeeIcon className="h-8 w-8 text-primary mr-2" />
               <h1 className="text-xl font-bold text-foreground">Dream Bees Art</h1>
             </button>
-            {isAdmin && (
-              <Badge variant="secondary" className="ml-2" data-testid="badge-admin">
-                Admin
+            {session?.user && (
+              <Badge variant="secondary" className="ml-2" data-testid="badge-user">
+                {session.user.name || session.user.email}
               </Badge>
             )}
           </div>
@@ -83,25 +96,47 @@ export default function Header({ onSearch, isDarkMode, onToggleDarkMode, isAdmin
               {isDarkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
             
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={handleGalleryClick}
-              data-testid="button-gallery"
-              title="My Gallery"
-            >
-              <Grid3X3 className="h-4 w-4" />
-            </Button>
-            
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={handleAvatarClick}
-              data-testid="button-profile"
-              title="Profile"
-            >
-              <User className="h-4 w-4" />
-            </Button>
+            {session ? (
+              <>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={handleGalleryClick}
+                  data-testid="button-gallery"
+                  title="My Gallery"
+                >
+                  <Grid3X3 className="h-4 w-4" />
+                </Button>
+                
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={handleAvatarClick}
+                  data-testid="button-profile"
+                  title="Profile"
+                >
+                  <User className="h-4 w-4" />
+                </Button>
+
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={handleSignOut}
+                  data-testid="button-signout"
+                  title="Sign Out"
+                >
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              </>
+            ) : (
+              <Button 
+                variant="ghost" 
+                onClick={() => router.push('/auth/signin')}
+                data-testid="button-signin"
+              >
+                Sign In
+              </Button>
+            )}
 
             <Button variant="ghost" size="icon" className="md:hidden" data-testid="button-menu">
               <Menu className="h-4 w-4" />

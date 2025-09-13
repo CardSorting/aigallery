@@ -1,13 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@/lib/auth';
 import { storage } from '@/lib/storage';
 
 // GET /api/users/[userId]/favorites - Get user's favorite models
 export async function GET(
   request: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const { userId } = params;
+    const session = await auth();
+    
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 }
+      );
+    }
+
+    const { userId } = await params;
+    
+    // Users can only access their own favorites unless they're admin
+    if (userId !== session.user.id && !session.user.isAdmin) {
+      return NextResponse.json(
+        { error: 'Access denied' },
+        { status: 403 }
+      );
+    }
     
     // Try to get user by ID first, then by username
     let user = await storage.getUser(userId);
@@ -36,10 +54,28 @@ export async function GET(
 // POST /api/users/[userId]/favorites - Add model to favorites
 export async function POST(
   request: NextRequest,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    const { userId } = params;
+    const session = await auth();
+    
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 }
+      );
+    }
+
+    const { userId } = await params;
+    
+    // Users can only add to their own favorites
+    if (userId !== session.user.id) {
+      return NextResponse.json(
+        { error: 'Access denied' },
+        { status: 403 }
+      );
+    }
+
     const { modelId } = await request.json();
     
     if (!modelId) {

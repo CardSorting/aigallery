@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import UserProfile from "@/components/UserProfile";
@@ -8,15 +10,37 @@ import { useUser } from "@/hooks/use-api";
 
 export default function ProfilePage() {
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const { data: session, status } = useSession();
+  const router = useRouter();
   
-  // Using seeded user ID for demonstration
-  const userId = "alex_johnson"; // Using the seeded user's username as ID for now
-  const { data: user, loading: userLoading, error: userError } = useUser(userId);
+  // Redirect to sign in if not authenticated
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.push("/auth/signin");
+    }
+  }, [status, router]);
+
+  const userId = session?.user?.id;
+  const { data: user, loading: userLoading, error: userError } = useUser(userId || "");
 
   const toggleDarkMode = () => {
     setIsDarkMode(!isDarkMode);
     document.documentElement.classList.toggle('dark');
   };
+
+  // Show loading while session is being checked
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">Loading...</div>
+      </div>
+    );
+  }
+
+  // Don't render anything if not authenticated (redirect will happen)
+  if (status === "unauthenticated" || !userId) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-background">
