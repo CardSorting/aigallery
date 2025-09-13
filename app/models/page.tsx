@@ -12,7 +12,7 @@ import { BeeIcon } from "@/components/icons/BeeIcon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Filter, ArrowLeft, Grid3X3, List } from "lucide-react";
+import { Search, Filter, Grid3X3, List } from "lucide-react";
 import type { Model } from "@shared/schema";
 
 interface Category {
@@ -73,9 +73,6 @@ export default function ModelsPage() {
     router.push(`/model/${id}`);
   };
 
-  const handleBackToHome = () => {
-    router.push('/');
-  };
 
   const clearFilters = () => {
     setSelectedCategories([]);
@@ -97,17 +94,6 @@ export default function ModelsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header Section */}
         <div className="mb-8">
-          <div className="flex items-center gap-4 mb-6">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleBackToHome}
-              className="flex items-center gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Home
-            </Button>
-          </div>
           
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div>
