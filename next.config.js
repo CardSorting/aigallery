@@ -1,3 +1,5 @@
+const { createSecurityHeaders } = require('./lib/security-headers')
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   serverExternalPackages: ['pg'],
@@ -12,7 +14,18 @@ const nextConfig = {
   },
   env: {
     DATABASE_URL: process.env.DATABASE_URL,
-    ADMIN_SECRET: process.env.ADMIN_SECRET,
+    // Remove ADMIN_SECRET from client-side exposure
+  },
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: Object.entries(createSecurityHeaders()).map(([key, value]) => ({
+          key,
+          value,
+        })),
+      },
+    ]
   },
 }
 
