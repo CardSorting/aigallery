@@ -182,7 +182,8 @@ export class MemStorage implements IStorage {
       ...insertUser, 
       id,
       joinDate: new Date(),
-      isAdmin: false
+      isAdmin: false,
+      avatar: insertUser.avatar || null
     };
     this.users.set(id, user);
     return user;
@@ -267,6 +268,9 @@ export class MemStorage implements IStorage {
       reviewCount: 0,
       createdAt: new Date(),
       updatedAt: new Date(),
+      tags: insertModel.tags || [],
+      sampleImages: insertModel.sampleImages || [],
+      isFeatured: insertModel.isFeatured || false,
     };
     this.models.set(id, model);
     return model;
