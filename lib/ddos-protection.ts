@@ -47,16 +47,18 @@ class DDoSProtection {
     maxEndpointsPerMinute: 20,
     maxUserAgentsPerHour: 3,
     suspiciousPatterns: [
-      /bot/i,
-      /crawl/i,
-      /scan/i,
-      /hack/i,
-      /exploit/i,
-      /attack/i,
-      /curl/i,
-      /wget/i,
-      /python/i,
-      /scraper/i,
+      // Common bot patterns
+      /bot/i, /crawl/i, /scan/i, /spider/i, /scraper/i,
+      // Command line tools
+      /curl/i, /wget/i, /python/i, /requests/i, /urllib/i,
+      // Headless browsers and automation
+      /headless/i, /phantom/i, /selenium/i, /puppeteer/i, /playwright/i,
+      // Cloud providers and data centers
+      /aws/i, /googlebot/i, /bingbot/i, /facebook/i, /twitter/i,
+      // Suspicious patterns
+      /hack/i, /exploit/i, /attack/i, /test/i, /monitor/i,
+      // Empty or generic user agents
+      /^$/, /^mozilla\/4\.0$/, /^mozilla\/5\.0$/, /^java\/1\./i,
     ],
 
     // Block durations
@@ -120,9 +122,14 @@ class DDoSProtection {
       reasons.push(`Too many endpoints accessed: ${client.endpoints.size}`);
     }
 
-    // User agent analysis
+    // Enhanced bot detection
     const userAgent = request.headers.get('user-agent') || '';
-    if (this.config.suspiciousPatterns.some(pattern => pattern.test(userAgent))) {
+    const isBot = this.isLikelyBot(request);
+    
+    if (isBot) {
+      score += 30; // Higher penalty for bots
+      reasons.push(`Bot detected: ${userAgent.slice(0, 50)}`);
+    } else if (this.config.suspiciousPatterns.some(pattern => pattern.test(userAgent))) {
       score += 15;
       reasons.push(`Suspicious user agent: ${userAgent.slice(0, 50)}`);
     }
@@ -267,6 +274,28 @@ class DDoSProtection {
     };
   }
 
+  private isLikelyBot(request: NextRequest): boolean {
+    const userAgent = request.headers.get('user-agent') || '';
+    const accept = request.headers.get('accept') || '';
+    const acceptLanguage = request.headers.get('accept-language') || '';
+    const acceptEncoding = request.headers.get('accept-encoding') || '';
+    
+    // Check user agent patterns
+    const isSuspiciousUA = this.config.suspiciousPatterns.some(pattern => pattern.test(userAgent));
+    
+    // Check for missing browser headers (bots often don't send these)
+    const hasBrowserHeaders = accept.includes('text/html') && 
+                             acceptLanguage.length > 0 && 
+                             acceptEncoding.includes('gzip');
+    
+    // Check for automation indicators
+    const hasAutomationHeaders = request.headers.get('x-requested-with') === 'XMLHttpRequest' ||
+                                !!request.headers.get('x-automation') ||
+                                !!request.headers.get('x-bot');
+    
+    return isSuspiciousUA || !hasBrowserHeaders || hasAutomationHeaders;
+  }
+
   public checkDownload(request: NextRequest, fileSize: number): {
     allowed: boolean;
     reason?: string;
@@ -274,46 +303,67 @@ class DDoSProtection {
   } {
     const ip = this.getClientIP(request);
     const client = this.clients.get(ip);
+    const isBot = this.isLikelyBot(request);
 
     if (!client) {
-      return { allowed: true }; // First request, allow it
+      // For first-time requests, be more restrictive if it looks like a bot
+      if (isBot && fileSize > 100 * 1024 * 1024) { // 100MB threshold for bots
+        auditLogger.logSecurityViolation('bot_large_download_blocked', {
+          ip,
+          fileSize,
+          userAgent: request.headers.get('user-agent') || 'unknown',
+        }, ip, request.headers.get('user-agent') || 'unknown');
+
+        return {
+          allowed: false,
+          reason: 'Large download blocked for suspicious client',
+          retryAfter: 3600,
+        };
+      }
+      return { allowed: true };
     }
 
     const now = Date.now();
     const oneHour = 60 * 60 * 1000;
+
+    // More aggressive limits for bots
+    const maxDownloads = isBot ? 1 : this.config.maxDownloadsPerHour;
+    const maxSize = isBot ? 500 * 1024 * 1024 : this.config.maxDownloadSizePerHour; // 500MB for bots
 
     // Count downloads in last hour
     const downloadsLastHour = Array.from(client.endpoints.entries())
       .filter(([path]) => path.includes('/download'))
       .reduce((sum, [, count]) => sum + count, 0);
 
-    if (downloadsLastHour >= this.config.maxDownloadsPerHour) {
+    if (downloadsLastHour >= maxDownloads) {
       auditLogger.logSecurityViolation('download_rate_limit', {
         ip,
         downloadsLastHour,
-        limit: this.config.maxDownloadsPerHour,
+        limit: maxDownloads,
+        isBot,
       }, ip, request.headers.get('user-agent') || 'unknown');
 
       return {
         allowed: false,
-        reason: 'Download rate limit exceeded',
-        retryAfter: 3600, // 1 hour
+        reason: isBot ? 'Bot download rate limit exceeded' : 'Download rate limit exceeded',
+        retryAfter: isBot ? 7200 : 3600, // 2 hours for bots, 1 hour for regular users
       };
     }
 
     // Check download bandwidth
-    if (client.totalBytes + fileSize > this.config.maxDownloadSizePerHour) {
+    if (client.totalBytes + fileSize > maxSize) {
       auditLogger.logSecurityViolation('download_bandwidth_limit', {
         ip,
         currentBytes: client.totalBytes,
         requestedSize: fileSize,
-        limit: this.config.maxDownloadSizePerHour,
+        limit: maxSize,
+        isBot,
       }, ip, request.headers.get('user-agent') || 'unknown');
 
       return {
         allowed: false,
-        reason: 'Download bandwidth limit exceeded',
-        retryAfter: 3600, // 1 hour
+        reason: isBot ? 'Bot bandwidth limit exceeded' : 'Download bandwidth limit exceeded',
+        retryAfter: isBot ? 7200 : 3600,
       };
     }
 
@@ -350,10 +400,15 @@ class DDoSProtection {
   }
 
   public getMetrics() {
+    const botCount = Array.from(this.clients.values()).filter(client => 
+      client.suspiciousActivity.some(activity => activity.includes('Bot detected'))
+    ).length;
+
     return {
       activeClients: this.clients.size,
       blockedIPs: this.globalMetrics.blockedIPs.size,
       suspiciousIPs: this.globalMetrics.suspiciousIPs.size,
+      botClients: botCount,
       totalRequests: this.globalMetrics.totalRequests,
       totalBytes: this.globalMetrics.totalBytes,
     };
