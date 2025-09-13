@@ -1,6 +1,7 @@
-import { Github, Twitter, Mail, Heart } from "lucide-react";
+import { Github, Twitter, Mail, Heart, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BeeIcon, HexagonIcon, HoneycombPattern } from "@/components/icons/BeeIcon";
+import Link from "next/link";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -35,24 +36,33 @@ export default function Footer() {
                     size="icon" 
                     className="hover:bg-primary/10 hover:text-primary transition-all duration-200"
                     aria-label="GitHub"
+                    asChild
                   >
-                    <Github className="h-5 w-5" />
+                    <a href="https://github.com/dreambeesart" target="_blank" rel="noopener noreferrer">
+                      <Github className="h-5 w-5" />
+                    </a>
                   </Button>
                   <Button 
                     variant="ghost" 
                     size="icon"
                     className="hover:bg-primary/10 hover:text-primary transition-all duration-200"
                     aria-label="Twitter"
+                    asChild
                   >
-                    <Twitter className="h-5 w-5" />
+                    <a href="https://twitter.com/dreambeesart" target="_blank" rel="noopener noreferrer">
+                      <Twitter className="h-5 w-5" />
+                    </a>
                   </Button>
                   <Button 
                     variant="ghost" 
                     size="icon"
                     className="hover:bg-primary/10 hover:text-primary transition-all duration-200"
                     aria-label="Contact"
+                    asChild
                   >
-                    <Mail className="h-5 w-5" />
+                    <a href="mailto:hello@dreambeesart.com">
+                      <Mail className="h-5 w-5" />
+                    </a>
                   </Button>
                 </div>
               </div>
@@ -70,36 +80,36 @@ export default function Footer() {
                 </div>
                 <ul className="space-y-4">
                   <li>
-                    <a 
+                    <Link 
                       href="/" 
                       className="text-muted-foreground hover:text-foreground transition-all duration-200 hover:translate-x-1 inline-block text-sm"
                     >
                       Explore Gallery
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a 
+                    <Link 
+                      href="/models" 
+                      className="text-muted-foreground hover:text-foreground transition-all duration-200 hover:translate-x-1 inline-block text-sm"
+                    >
+                      Browse Models
+                    </Link>
+                  </li>
+                  <li>
+                    <Link 
                       href="/profile" 
                       className="text-muted-foreground hover:text-foreground transition-all duration-200 hover:translate-x-1 inline-block text-sm"
                     >
-                      Profile
-                    </a>
+                      My Profile
+                    </Link>
                   </li>
                   <li>
-                    <a 
-                      href="#" 
+                    <Link 
+                      href="/auth/signin" 
                       className="text-muted-foreground hover:text-foreground transition-all duration-200 hover:translate-x-1 inline-block text-sm"
                     >
-                      Featured Works
-                    </a>
-                  </li>
-                  <li>
-                    <a 
-                      href="#" 
-                      className="text-muted-foreground hover:text-foreground transition-all duration-200 hover:translate-x-1 inline-block text-sm"
-                    >
-                      Documentation
-                    </a>
+                      Sign In
+                    </Link>
                   </li>
                 </ul>
               </div>
@@ -115,23 +125,27 @@ export default function Footer() {
                 <ul className="space-y-4">
                   <li>
                     <a 
-                      href="#" 
-                      className="text-muted-foreground hover:text-foreground transition-all duration-200 hover:translate-x-1 inline-block text-sm"
+                      href="mailto:support@dreambeesart.com" 
+                      className="text-muted-foreground hover:text-foreground transition-all duration-200 hover:translate-x-1 inline-block text-sm flex items-center gap-1"
                     >
-                      Help Center
+                      Contact Support
+                      <ExternalLink className="h-3 w-3" />
                     </a>
                   </li>
                   <li>
                     <a 
-                      href="#" 
-                      className="text-muted-foreground hover:text-foreground transition-all duration-200 hover:translate-x-1 inline-block text-sm"
+                      href="https://github.com/dreambeesart" 
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-muted-foreground hover:text-foreground transition-all duration-200 hover:translate-x-1 inline-block text-sm flex items-center gap-1"
                     >
-                      Contact Us
+                      GitHub
+                      <ExternalLink className="h-3 w-3" />
                     </a>
                   </li>
                   <li>
                     <a 
-                      href="#" 
+                      href="/privacy" 
                       className="text-muted-foreground hover:text-foreground transition-all duration-200 hover:translate-x-1 inline-block text-sm"
                     >
                       Privacy Policy
@@ -139,7 +153,7 @@ export default function Footer() {
                   </li>
                   <li>
                     <a 
-                      href="#" 
+                      href="/terms" 
                       className="text-muted-foreground hover:text-foreground transition-all duration-200 hover:translate-x-1 inline-block text-sm"
                     >
                       Terms of Service

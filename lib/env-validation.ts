@@ -49,9 +49,17 @@ export function validateEnvironmentVariables(): EnvVars {
   // Validate URL format
   if (process.env.NEXTAUTH_URL) {
     try {
-      new URL(process.env.NEXTAUTH_URL);
-    } catch {
-      errors.push('NEXTAUTH_URL must be a valid URL');
+      const url = new URL(process.env.NEXTAUTH_URL);
+      // Ensure it's http or https
+      if (!['http:', 'https:'].includes(url.protocol)) {
+        errors.push('NEXTAUTH_URL must use http or https protocol');
+      }
+      // Ensure it has a valid hostname
+      if (!url.hostname || url.hostname === '') {
+        errors.push('NEXTAUTH_URL must have a valid hostname');
+      }
+    } catch (error) {
+      errors.push(`NEXTAUTH_URL must be a valid URL: ${error instanceof Error ? error.message : 'Invalid format'}`);
     }
   }
   

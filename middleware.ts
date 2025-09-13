@@ -94,6 +94,7 @@ export const config = {
     '/api/models/:path*',
     '/api/stats/:path*',
     '/api/admin/:path*',
+    '/api/auth/:path*',
     '/profile/:path*', 
     '/gallery/:path*',
     '/admin/:path*'

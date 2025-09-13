@@ -6,9 +6,24 @@ import { users } from "@shared/schema"
 import bcrypt from "bcryptjs"
 import { db } from "@/lib/db"
 import { validateEnvironmentVariables, getEnvironmentInfo } from "@/lib/env-validation"
+import { printNextAuthDiagnostics } from "@/lib/nextauth-diagnostics"
 
 // Validate environment variables on module load
-validateEnvironmentVariables();
+try {
+  validateEnvironmentVariables();
+  const envInfo = getEnvironmentInfo();
+  
+  // Run diagnostics in development
+  if (envInfo.isDevelopment) {
+    printNextAuthDiagnostics();
+  }
+} catch (error) {
+  console.error('❌ NextAuth Environment Validation Failed:', error);
+  // Run diagnostics to help debug
+  printNextAuthDiagnostics();
+  throw error;
+}
+
 const envInfo = getEnvironmentInfo();
 
 const authProviders = [];
@@ -60,11 +75,12 @@ authProviders.push(
   })
 );
 
-export default NextAuth({
+const handler = NextAuth({
   providers: authProviders,
   session: {
     strategy: "jwt",
   },
+  secret: process.env.NEXTAUTH_SECRET,
   callbacks: {
     async jwt({ token, user, account }) {
       if (user) {
@@ -148,6 +164,15 @@ export default NextAuth({
       if (envInfo.isDevelopment) {
         console.error('NextAuth Error:', code, metadata);
       }
+      // Handle specific CLIENT_FETCH_ERROR
+      if (code === 'CLIENT_FETCH_ERROR') {
+        console.error('NextAuth CLIENT_FETCH_ERROR - This usually indicates:');
+        console.error('1. Invalid NEXTAUTH_URL format');
+        console.error('2. CORS issues');
+        console.error('3. Network connectivity problems');
+        console.error('4. Invalid environment variables');
+        console.error('Current NEXTAUTH_URL:', process.env.NEXTAUTH_URL);
+      }
     },
     warn(code) {
       if (envInfo.isDevelopment) {
@@ -161,3 +186,5 @@ export default NextAuth({
     }
   }
 })
+
+export { handler as GET, handler as POST }
