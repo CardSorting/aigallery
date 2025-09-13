@@ -1,4 +1,4 @@
-const { createSecurityHeaders } = require('./lib/security-headers.js')
+const { createSecurityHeaders } = require('./lib/security-headers-config.js')
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

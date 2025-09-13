@@ -15,9 +15,16 @@ type EnvVars = RequiredEnvVars & OptionalEnvVars;
 export function validateEnvironmentVariables(): EnvVars {
   const errors: string[] = [];
   
+  // Check if we have either DATABASE_URL or individual DB variables
+  const hasDatabaseUrl = !!process.env.DATABASE_URL;
+  const hasIndividualDbVars = !!(process.env.DB_USER || process.env.DB_HOST || process.env.DB_NAME);
+  
+  if (!hasDatabaseUrl && !hasIndividualDbVars) {
+    errors.push('Missing database configuration: Either DATABASE_URL or DB_* variables must be set');
+  }
+  
   // Required environment variables
   const requiredVars: Array<keyof RequiredEnvVars> = [
-    'DATABASE_URL',
     'NEXTAUTH_SECRET', 
     'NEXTAUTH_URL'
   ];
@@ -75,7 +82,7 @@ export function validateEnvironmentVariables(): EnvVars {
   }
   
   return {
-    DATABASE_URL: process.env.DATABASE_URL!,
+    DATABASE_URL: process.env.DATABASE_URL || '',
     NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET!,
     NEXTAUTH_URL: process.env.NEXTAUTH_URL!,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
