@@ -32,7 +32,7 @@ export default function Header({ onSearch, isDarkMode, onToggleDarkMode, isAdmin
   };
 
   const handleGalleryClick = () => {
-    // For now, using a mock user ID. In a real app, this would come from auth context
+    // Using seeded user ID for demonstration
     router.push('/gallery/user-123');
   };
 

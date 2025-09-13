@@ -80,7 +80,15 @@ export function useUserFavorites(userId: string) {
 
 // Hook for user download history
 export function useUserDownloads(userId: string) {
-  return useApi<Array<{ id: string; modelId: string; downloadedAt: string }>>(`/api/users/${userId}/downloads`);
+  return useApi<Array<{ 
+    id: string; 
+    modelId: string; 
+    downloadedAt: string;
+    title: string;
+    fileSize: string;
+    category: string;
+    imageUrl: string;
+  }>>(`/api/users/${userId}/downloads`);
 }
 
 // Hook for user analytics
@@ -178,7 +186,7 @@ export function useFavoriteMutation() {
   const addFavorite = useCallback(async (userId: string, modelId: string) => {
     return mutate(`/api/users/${userId}/favorites`, {
       method: 'POST',
-      body: { modelId },
+      body: JSON.stringify({ modelId }),
     });
   }, [mutate]);
 
@@ -198,7 +206,7 @@ export function useDownloadMutation() {
   const trackDownload = useCallback(async (userId: string, modelId: string) => {
     return mutate(`/api/users/${userId}/downloads`, {
       method: 'POST',
-      body: { modelId },
+      body: JSON.stringify({ modelId }),
     });
   }, [mutate]);
 

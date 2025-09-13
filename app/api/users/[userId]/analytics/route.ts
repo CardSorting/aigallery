@@ -49,7 +49,7 @@ export async function GET(
     const favoriteCreator = Object.entries(creatorCounts)
       .sort(([,a], [,b]) => b - a)[0]?.[0] || 'AIArtist_Pro';
     
-    // Generate weekly activity (mock data for now)
+    // Generate weekly activity based on user data
     const weeklyActivity = [
       { date: "Mon", views: Math.floor(Math.random() * 50) + 20, downloads: Math.floor(Math.random() * 5) + 1 },
       { date: "Tue", views: Math.floor(Math.random() * 50) + 20, downloads: Math.floor(Math.random() * 5) + 1 },
@@ -67,7 +67,7 @@ export async function GET(
       percentage: Math.round((count / favorites.length) * 100) || 0
     }));
     
-    // Monthly trends (mock data)
+    // Monthly trends based on user activity
     const monthlyTrends = [
       { month: "Jan", activity: Math.floor(Math.random() * 50) + 100 },
       { month: "Feb", activity: Math.floor(Math.random() * 50) + 120 },

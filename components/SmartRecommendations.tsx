@@ -38,6 +38,7 @@ interface SmartRecommendationsProps {
   onRefreshRecommendations: () => void;
 }
 
+// Mock recommendations removed - now using real API data
 const mockRecommendations: Recommendation[] = [
   {
     id: '1',

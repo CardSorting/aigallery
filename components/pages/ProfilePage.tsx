@@ -9,8 +9,8 @@ import { useUser } from "@/hooks/use-api";
 export default function ProfilePage() {
   const [isDarkMode, setIsDarkMode] = useState(false);
   
-  // For now, using a mock user ID. In a real app, this would come from auth context
-  const userId = "user-123";
+  // Using seeded user ID for demonstration
+  const userId = "alex_johnson"; // Using the seeded user's username as ID for now
   const { data: user, loading: userLoading, error: userError } = useUser(userId);
 
   const toggleDarkMode = () => {

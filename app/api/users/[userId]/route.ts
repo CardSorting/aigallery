@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { storage } from '@/lib/storage';
+import { getUserByIdOrUsername } from '@/lib/user-utils';
 
 // GET /api/users/[userId] - Get user profile
 export async function GET(
@@ -8,7 +9,8 @@ export async function GET(
 ) {
   try {
     const { userId } = params;
-    const user = await storage.getUser(userId);
+    
+    const user = await getUserByIdOrUsername(userId);
     
     if (!user) {
       return NextResponse.json(
@@ -18,8 +20,8 @@ export async function GET(
     }
     
     // Get user's download count and favorites count
-    const downloads = await storage.getUserDownloads(userId);
-    const favorites = await storage.getUserFavorites(userId);
+    const downloads = await storage.getUserDownloads(user.id);
+    const favorites = await storage.getUserFavorites(user.id);
     
     // Return user profile with additional stats
     const userProfile = {

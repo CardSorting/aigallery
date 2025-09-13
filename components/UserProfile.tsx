@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import { useUserFavorites, useUserDownloads } from "@/hooks/use-api";
 
 interface UserProfileProps {
   user: {
@@ -21,22 +22,13 @@ interface UserProfileProps {
   onEditProfile?: () => void;
 }
 
-// Mock data for demonstration - in a real app, this would come from API calls
-const mockFavorites = [
-  { id: '1', title: 'Fantasy Portrait Master', category: 'Portrait', downloads: 15420 },
-  { id: '2', title: 'Landscape Dreams Pro', category: 'Landscape', downloads: 8950 },
-  { id: '3', title: 'Anime Style Perfect', category: 'Anime', downloads: 12300 }
-];
-
-const mockDownloadHistory = [
-  { id: '1', title: 'Fantasy Portrait Master', downloadDate: '2024-12-15', fileSize: '2.1 GB' },
-  { id: '2', title: 'Architecture Modern', downloadDate: '2024-12-14', fileSize: '1.8 GB' },
-  { id: '3', title: 'Abstract Art Generator', downloadDate: '2024-12-13', fileSize: '1.5 GB' }
-];
-
 export default function UserProfile({ user, onEditProfile }: UserProfileProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("favorites");
+
+  // Fetch real data from API
+  const { data: userFavorites, loading: favoritesLoading } = useUserFavorites(user.id);
+  const { data: userDownloads, loading: downloadsLoading } = useUserDownloads(user.id);
 
   const handleEditProfile = () => {
     onEditProfile?.();
@@ -164,8 +156,11 @@ export default function UserProfile({ user, onEditProfile }: UserProfileProps) {
 
           <TabsContent value="favorites" className="mt-0">
             <CardContent className="p-6">
-              <div className="space-y-4">
-                {mockFavorites.map((model) => (
+              {favoritesLoading ? (
+                <div className="text-center py-8 text-muted-foreground">Loading favorites...</div>
+              ) : (
+                <div className="space-y-4">
+                  {userFavorites?.map((model) => (
                   <div key={model.id} className="flex items-center gap-4 p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors">
                     <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-primary/5 rounded-lg flex items-center justify-center">
                       <Star className="h-8 w-8 text-primary/60" />
@@ -194,15 +189,19 @@ export default function UserProfile({ user, onEditProfile }: UserProfileProps) {
                       </Button>
                     </div>
                   </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </TabsContent>
 
           <TabsContent value="downloads" className="mt-0">
             <CardContent className="p-6">
-              <div className="space-y-4">
-                {mockDownloadHistory.map((download) => (
+              {downloadsLoading ? (
+                <div className="text-center py-8 text-muted-foreground">Loading downloads...</div>
+              ) : (
+                <div className="space-y-4">
+                  {userDownloads?.map((download) => (
                   <div key={download.id} className="flex items-center gap-4 p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors">
                     <div className="w-16 h-16 bg-gradient-to-br from-green-500/20 to-green-500/5 rounded-lg flex items-center justify-center">
                       <Download className="h-8 w-8 text-green-600" />
@@ -214,7 +213,7 @@ export default function UserProfile({ user, onEditProfile }: UserProfileProps) {
                       <div className="flex items-center gap-3 text-sm text-muted-foreground mt-1">
                         <span className="flex items-center gap-1">
                           <Calendar className="h-3 w-3" />
-                          Downloaded {download.downloadDate}
+                          Downloaded {new Date(download.downloadedAt).toLocaleDateString()}
                         </span>
                         <Badge variant="outline" className="text-xs">{download.fileSize}</Badge>
                       </div>
@@ -227,8 +226,9 @@ export default function UserProfile({ user, onEditProfile }: UserProfileProps) {
                       </Button>
                     </div>
                   </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </TabsContent>
 

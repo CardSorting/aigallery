@@ -8,7 +8,21 @@ export async function GET(
 ) {
   try {
     const { userId } = params;
-    const favorites = await storage.getUserFavorites(userId);
+    
+    // Try to get user by ID first, then by username
+    let user = await storage.getUser(userId);
+    if (!user) {
+      user = await storage.getUserByUsername(userId);
+    }
+    
+    if (!user) {
+      return NextResponse.json(
+        { error: 'User not found' },
+        { status: 404 }
+      );
+    }
+    
+    const favorites = await storage.getUserFavorites(user.id);
     return NextResponse.json(favorites);
   } catch (error) {
     console.error('Error fetching user favorites:', error);
@@ -35,7 +49,20 @@ export async function POST(
       );
     }
 
-    const favorite = await storage.addFavorite(userId, modelId);
+    // Try to get user by ID first, then by username
+    let user = await storage.getUser(userId);
+    if (!user) {
+      user = await storage.getUserByUsername(userId);
+    }
+    
+    if (!user) {
+      return NextResponse.json(
+        { error: 'User not found' },
+        { status: 404 }
+      );
+    }
+
+    const favorite = await storage.addFavorite(user.id, modelId);
     return NextResponse.json(favorite, { status: 201 });
   } catch (error) {
     console.error('Error adding favorite:', error);
