@@ -11,12 +11,10 @@ interface HeroSectionProps {
 export default function HeroSection({ onExplore, onViewFeatured }: HeroSectionProps) {
   const handleExplore = () => {
     onExplore?.();
-    console.log('Explore models triggered');
   };
 
   const handleViewFeatured = () => {
     onViewFeatured?.();
-    console.log('View featured triggered');
   };
 
   return (

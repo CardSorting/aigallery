@@ -89,6 +89,16 @@ export default function Header({ onSearch, isDarkMode, onToggleDarkMode, isAdmin
           <div className="flex items-center gap-4">
             <Button
               variant="ghost"
+              size="sm"
+              onClick={() => router.push('/models')}
+              className="hidden sm:flex"
+              data-testid="button-browse-models"
+            >
+              Browse Models
+            </Button>
+            
+            <Button
+              variant="ghost"
               size="icon"
               onClick={onToggleDarkMode}
               data-testid="button-theme-toggle"

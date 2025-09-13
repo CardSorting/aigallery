@@ -94,7 +94,7 @@ export async function DELETE(request: NextRequest) {
       'system', // You should get this from the session
       'unblock_ip',
       ip,
-      request.ip || 'unknown',
+      request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown',
       request.headers.get('user-agent') || 'unknown'
     );
 
