@@ -2,14 +2,15 @@ import { Pool } from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from "@shared/schema";
 
-// Validate environment variables
-if (!process.env.DATABASE_URL) {
+// Use DATABASE_URL or construct from individual variables
+const connectionString = process.env.DATABASE_URL || 
+  `postgresql://${process.env.DB_USER || 'notabee'}:${process.env.DB_PASSWORD || ''}@${process.env.DB_HOST || '127.0.0.1'}:${process.env.DB_PORT || '5432'}/${process.env.DB_NAME || 'notsosuper68_'}`;
+
+if (!connectionString) {
   throw new Error(
-    "DATABASE_URL environment variable is required for database connection",
+    "DATABASE_URL or DB_* environment variables must be set for database connection",
   );
 }
-
-const connectionString = process.env.DATABASE_URL;
 
 // Enhanced SSL configuration for production
 const sslConfig = process.env.NODE_ENV === 'production'
