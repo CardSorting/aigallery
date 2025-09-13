@@ -1,8 +1,30 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertModelSchema } from "@shared/schema";
 import { z } from "zod";
+
+// Admin authentication middleware
+function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  const adminToken = req.headers['x-admin-token'] as string;
+  const adminSecret = process.env.ADMIN_SECRET || 'admin123'; // Default for development
+  
+  if (!adminToken) {
+    return res.status(401).json({ 
+      error: 'Authentication required',
+      message: 'Admin token must be provided in x-admin-token header'
+    });
+  }
+  
+  if (adminToken !== adminSecret) {
+    return res.status(403).json({ 
+      error: 'Access forbidden',
+      message: 'Invalid admin credentials'
+    });
+  }
+  
+  next();
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/models - Browse models with search, filtering, and sorting
@@ -54,10 +76,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/models - Create new model (admin only)
-  app.post("/api/models", async (req, res) => {
+  app.post("/api/models", requireAdmin, async (req, res) => {
     try {
-      // TODO: Add admin authentication middleware
-      // For now, we'll assume the request is from an admin
       
       const validation = insertModelSchema.safeParse(req.body);
       if (!validation.success) {
@@ -76,9 +96,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PUT /api/models/:id - Update model (admin only)
-  app.put("/api/models/:id", async (req, res) => {
+  app.put("/api/models/:id", requireAdmin, async (req, res) => {
     try {
-      // TODO: Add admin authentication middleware
       
       const { id } = req.params;
       const validation = insertModelSchema.partial().safeParse(req.body);
@@ -102,9 +121,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // DELETE /api/models/:id - Delete model (admin only)
-  app.delete("/api/models/:id", async (req, res) => {
+  app.delete("/api/models/:id", requireAdmin, async (req, res) => {
     try {
-      // TODO: Add admin authentication middleware
       
       const { id } = req.params;
       const deleted = await storage.deleteModel(id);

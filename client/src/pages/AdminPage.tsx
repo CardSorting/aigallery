@@ -1,24 +1,64 @@
 import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import AdminUpload from "@/components/AdminUpload";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, BarChart3, Users, Download } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import type { Model } from "@shared/schema";
+
+interface Stats {
+  totalModels: number;
+  totalDownloads: number;
+  activeUsers: number;
+}
 
 export default function AdminPage() {
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
+  const queryClient = useQueryClient();
 
   const toggleDarkMode = () => {
     setIsDarkMode(!isDarkMode);
     document.documentElement.classList.toggle('dark');
   };
 
+  // Fetch admin stats
+  const { data: stats, isLoading: statsLoading } = useQuery<Stats>({
+    queryKey: ['/api/stats'],
+  });
+
+  // Fetch recent models
+  const { data: recentModels = [], isLoading: modelsLoading } = useQuery<Model[]>({
+    queryKey: ['/api/models', { sortBy: 'newest', limit: 5 }],
+    queryFn: async () => {
+      const response = await fetch('/api/models?sortBy=newest&limit=5');
+      if (!response.ok) throw new Error('Failed to fetch recent models');
+      return response.json();
+    },
+  });
+
+  // Upload mutation
+  const uploadMutation = useMutation({
+    mutationFn: async (modelData: any) => {
+      const response = await apiRequest('POST', '/api/models', modelData);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/models'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/stats'] });
+      setShowUpload(false);
+    },
+    onError: (error) => {
+      console.error('Upload failed:', error);
+    }
+  });
+
   const handleUpload = (modelData: any) => {
-    console.log('Model uploaded:', modelData);
-    setShowUpload(false);
-    // todo: implement actual upload logic
+    uploadMutation.mutate(modelData);
   };
 
   if (showUpload) {
@@ -69,7 +109,13 @@ export default function AdminPage() {
                   <BarChart3 className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold" data-testid="text-total-models">84</p>
+                  {statsLoading ? (
+                    <Skeleton className="h-8 w-16 mb-1" />
+                  ) : (
+                    <p className="text-2xl font-bold" data-testid="text-total-models">
+                      {stats?.totalModels || 0}
+                    </p>
+                  )}
                   <p className="text-sm text-muted-foreground">Total Models</p>
                 </div>
               </div>
@@ -83,7 +129,13 @@ export default function AdminPage() {
                   <Download className="h-6 w-6 text-chart-2" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold" data-testid="text-total-downloads">1.2M</p>
+                  {statsLoading ? (
+                    <Skeleton className="h-8 w-16 mb-1" />
+                  ) : (
+                    <p className="text-2xl font-bold" data-testid="text-total-downloads">
+                      {stats?.totalDownloads?.toLocaleString() || 0}
+                    </p>
+                  )}
                   <p className="text-sm text-muted-foreground">Total Downloads</p>
                 </div>
               </div>
@@ -97,7 +149,13 @@ export default function AdminPage() {
                   <Users className="h-6 w-6 text-chart-3" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold" data-testid="text-active-users">15.4K</p>
+                  {statsLoading ? (
+                    <Skeleton className="h-8 w-16 mb-1" />
+                  ) : (
+                    <p className="text-2xl font-bold" data-testid="text-active-users">
+                      {stats?.activeUsers?.toLocaleString() || 0}
+                    </p>
+                  )}
                   <p className="text-sm text-muted-foreground">Active Users</p>
                 </div>
               </div>
@@ -125,50 +183,48 @@ export default function AdminPage() {
             <CardTitle>Recent Models</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {/* todo: replace with real data */}
-              <div className="flex items-center justify-between p-4 border rounded-lg hover-elevate">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-muted rounded-md" />
-                  <div>
-                    <h3 className="font-medium" data-testid="text-recent-model-1">Fantasy Portrait Master</h3>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary">Portrait</Badge>
-                      <span className="text-sm text-muted-foreground">15.4K downloads</span>
+            {modelsLoading ? (
+              <div className="space-y-4">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex items-center gap-4">
+                      <Skeleton className="w-12 h-12 rounded-md" />
+                      <div>
+                        <Skeleton className="h-5 w-32 mb-2" />
+                        <Skeleton className="h-4 w-24" />
+                      </div>
                     </div>
+                    <Skeleton className="h-6 w-16" />
                   </div>
-                </div>
-                <Badge variant="outline" data-testid="badge-status-1">Published</Badge>
+                ))}
               </div>
-
-              <div className="flex items-center justify-between p-4 border rounded-lg hover-elevate">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-muted rounded-md" />
-                  <div>
-                    <h3 className="font-medium" data-testid="text-recent-model-2">Landscape Dreams Pro</h3>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary">Landscape</Badge>
-                      <span className="text-sm text-muted-foreground">8.9K downloads</span>
+            ) : (
+              <div className="space-y-4">
+                {recentModels.map((model, index) => (
+                  <div key={model.id} className="flex items-center justify-between p-4 border rounded-lg hover-elevate">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-muted rounded-md" />
+                      <div>
+                        <h3 className="font-medium" data-testid={`text-recent-model-${index + 1}`}>
+                          {model.title}
+                        </h3>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary">
+                            {model.category.charAt(0).toUpperCase() + model.category.slice(1)}
+                          </Badge>
+                          <span className="text-sm text-muted-foreground">
+                            {model.downloads.toLocaleString()} downloads
+                          </span>
+                        </div>
+                      </div>
                     </div>
+                    <Badge variant="outline" data-testid={`badge-status-${index + 1}`}>
+                      Published
+                    </Badge>
                   </div>
-                </div>
-                <Badge variant="outline" data-testid="badge-status-2">Published</Badge>
+                ))}
               </div>
-
-              <div className="flex items-center justify-between p-4 border rounded-lg hover-elevate">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-muted rounded-md" />
-                  <div>
-                    <h3 className="font-medium" data-testid="text-recent-model-3">Anime Style Perfect</h3>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary">Anime</Badge>
-                      <span className="text-sm text-muted-foreground">12.3K downloads</span>
-                    </div>
-                  </div>
-                </div>
-                <Badge variant="outline" data-testid="badge-status-3">Published</Badge>
-              </div>
-            </div>
+            )}
           </CardContent>
         </Card>
       </div>
