@@ -33,15 +33,15 @@ class DDoSProtection {
     // Basic rate limits
     maxRequestsPerMinute: 60,
     maxRequestsPerHour: 300,
-    maxBytesPerHour: 100 * 1024 * 1024, // 100MB
+    maxBytesPerHour: 5 * 1024 * 1024 * 1024, // 5GB - allows for large downloads while preventing abuse
 
     // Burst protection
     burstThreshold: 10, // requests in 10 seconds
     burstWindow: 10 * 1000,
 
     // Download protection
-    maxDownloadsPerHour: 5,
-    maxDownloadSizePerHour: 50 * 1024 * 1024, // 50MB
+    maxDownloadsPerHour: 3, // Reduced to prevent abuse while allowing legitimate use
+    maxDownloadSizePerHour: 20 * 1024 * 1024 * 1024, // 20GB - accommodates large AI models
 
     // Threat detection
     maxEndpointsPerMinute: 20,
@@ -342,7 +342,7 @@ class DDoSProtection {
       // Reset hourly counters
       if (now - client.firstRequest > oneHour) {
         client.requestCount = Math.max(0, client.requestCount - 10);
-        client.totalBytes = Math.max(0, client.totalBytes - (10 * 1024 * 1024));
+        client.totalBytes = Math.max(0, client.totalBytes - (100 * 1024 * 1024)); // Reset by 100MB instead of 10MB
         client.endpoints.clear();
         client.userAgents = new Set([...client.userAgents].slice(-2));
       }
