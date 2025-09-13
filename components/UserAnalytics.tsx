@@ -40,50 +40,17 @@ interface UserAnalyticsProps {
   onViewDetailedStats?: () => void;
 }
 
-const mockAnalytics: AnalyticsData = {
-  totalViews: 1247,
-  totalDownloads: 89,
-  totalFavorites: 34,
-  totalViewTime: 1240, // minutes
-  averageSessionTime: 8.5,
-  mostActiveCategory: "Portrait",
-  mostActiveTag: "realistic",
-  favoriteCreator: "AIArtist_Pro",
-  weeklyActivity: [
-    { date: "Mon", views: 45, downloads: 3 },
-    { date: "Tue", views: 67, downloads: 5 },
-    { date: "Wed", views: 89, downloads: 7 },
-    { date: "Thu", views: 123, downloads: 4 },
-    { date: "Fri", views: 156, downloads: 8 },
-    { date: "Sat", views: 98, downloads: 6 },
-    { date: "Sun", views: 76, downloads: 2 },
-  ],
-  categoryBreakdown: [
-    { category: "Portrait", count: 45, percentage: 35 },
-    { category: "Landscape", count: 32, percentage: 25 },
-    { category: "Anime", count: 28, percentage: 22 },
-    { category: "Architecture", count: 23, percentage: 18 },
-  ],
-  monthlyTrends: [
-    { month: "Jan", activity: 120 },
-    { month: "Feb", activity: 145 },
-    { month: "Mar", activity: 167 },
-    { month: "Apr", activity: 189 },
-    { month: "May", activity: 203 },
-    { month: "Jun", activity: 234 },
-  ],
-  achievements: [
-    { id: "first-download", name: "First Download", description: "Downloaded your first model", unlocked: true, icon: Download },
-    { id: "explorer", name: "Explorer", description: "Viewed 100 models", unlocked: true, icon: Eye },
-    { id: "collector", name: "Collector", description: "Downloaded 50 models", unlocked: true, icon: Heart },
-    { id: "enthusiast", name: "Enthusiast", description: "Spent 10 hours exploring", unlocked: true, icon: Clock },
-    { id: "expert", name: "Expert", description: "Downloaded 100 models", unlocked: false, icon: Award },
-    { id: "marathon", name: "Marathon Viewer", description: "Spent 50 hours exploring", unlocked: false, icon: Zap },
-  ]
-};
-
-export default function UserAnalytics({ analytics = mockAnalytics, onViewDetailedStats }: UserAnalyticsProps) {
+export default function UserAnalytics({ analytics, onViewDetailedStats }: UserAnalyticsProps) {
   const [activeTab, setActiveTab] = useState("overview");
+
+  // If no analytics data is provided, show a loading state
+  if (!analytics) {
+    return (
+      <div className="p-8 text-center">
+        <div className="text-muted-foreground">Loading analytics...</div>
+      </div>
+    );
+  }
 
   const formatTime = (minutes: number) => {
     if (minutes < 60) return `${minutes}m`;

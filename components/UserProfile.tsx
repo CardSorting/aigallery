@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Heart, Download, Eye, Settings, Calendar, TrendingUp, Users, Star } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Heart, Download, Eye, Settings, Calendar, TrendingUp, Users, Star, Grid3X3 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +21,7 @@ interface UserProfileProps {
   onEditProfile?: () => void;
 }
 
+// Mock data for demonstration - in a real app, this would come from API calls
 const mockFavorites = [
   { id: '1', title: 'Fantasy Portrait Master', category: 'Portrait', downloads: 15420 },
   { id: '2', title: 'Landscape Dreams Pro', category: 'Landscape', downloads: 8950 },
@@ -33,11 +35,16 @@ const mockDownloadHistory = [
 ];
 
 export default function UserProfile({ user, onEditProfile }: UserProfileProps) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("favorites");
 
   const handleEditProfile = () => {
     onEditProfile?.();
     console.log('Edit profile triggered');
+  };
+
+  const handleViewGallery = () => {
+    router.push(`/gallery/${user.id}`);
   };
 
   return (
@@ -67,15 +74,23 @@ export default function UserProfile({ user, onEditProfile }: UserProfileProps) {
                   </div>
                 </div>
                 
-                <Button 
-                  variant="outline" 
-                  onClick={handleEditProfile} 
-                  data-testid="button-edit-profile"
-                  className="self-start sm:self-center"
-                >
-                  <Settings className="mr-2 h-4 w-4" />
-                  Edit Profile
-                </Button>
+                <div className="flex gap-2 self-start sm:self-center">
+                  <Button 
+                    onClick={handleViewGallery}
+                    className="flex items-center gap-2"
+                  >
+                    <Grid3X3 className="h-4 w-4" />
+                    My Gallery
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={handleEditProfile} 
+                    data-testid="button-edit-profile"
+                  >
+                    <Settings className="mr-2 h-4 w-4" />
+                    Edit Profile
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

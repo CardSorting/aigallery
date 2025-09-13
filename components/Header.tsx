@@ -1,4 +1,4 @@
-import { Search, User, Menu, Sun, Moon } from "lucide-react";
+import { Search, User, Menu, Sun, Moon, Grid3X3 } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,11 @@ export default function Header({ onSearch, isDarkMode, onToggleDarkMode, isAdmin
 
   const handleAvatarClick = () => {
     router.push('/profile');
+  };
+
+  const handleGalleryClick = () => {
+    // For now, using a mock user ID. In a real app, this would come from auth context
+    router.push('/gallery/user-123');
   };
 
   return (
@@ -81,8 +86,19 @@ export default function Header({ onSearch, isDarkMode, onToggleDarkMode, isAdmin
             <Button 
               variant="ghost" 
               size="icon" 
+              onClick={handleGalleryClick}
+              data-testid="button-gallery"
+              title="My Gallery"
+            >
+              <Grid3X3 className="h-4 w-4" />
+            </Button>
+            
+            <Button 
+              variant="ghost" 
+              size="icon" 
               onClick={handleAvatarClick}
               data-testid="button-profile"
+              title="Profile"
             >
               <User className="h-4 w-4" />
             </Button>

@@ -150,13 +150,22 @@ const recommendationTypes = {
 };
 
 export default function SmartRecommendations({ 
-  recommendations = mockRecommendations, 
+  recommendations, 
   onModelAction, 
   onFeedback, 
   onRefreshRecommendations 
 }: SmartRecommendationsProps) {
   const [activeTab, setActiveTab] = useState("all");
   const [feedbackGiven, setFeedbackGiven] = useState<Record<string, 'liked' | 'disliked'>>({});
+
+  // If no recommendations are provided, show a loading state
+  if (!recommendations) {
+    return (
+      <div className="p-8 text-center">
+        <div className="text-muted-foreground">Loading recommendations...</div>
+      </div>
+    );
+  }
 
   const handleFeedback = (recommendationId: string, feedback: 'liked' | 'disliked') => {
     setFeedbackGiven(prev => ({ ...prev, [recommendationId]: feedback }));
